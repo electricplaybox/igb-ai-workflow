@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IGB AI Workflow</title>
+<meta name="description" content="How Immersive Gamebox prototypes are made with AI, and links to the tools and features we're building.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+	--void: #200033;
+	--deep: #2e143b;
+	--panel: #350055;
+	--rule: #4f0080;
+	--line: #9e00ff;
+	--ring: #fc1992;
+	--boost: #6453fe;
+	--mist: #a99bb0;
+	--ink: #ffffff;
+	--gold: #ffd34d;
+	--green: #3cff9a;
+	--max: 1120px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+	margin: 0;
+	background: var(--void);
+	color: var(--ink);
+	font: 400 17px/1.55 Rubik, system-ui, sans-serif;
+	background-image:
+		linear-gradient(rgba(158, 0, 255, .07) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(158, 0, 255, .07) 1px, transparent 1px);
+	background-size: 40px 40px;
+}
+a { color: inherit; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+@media (max-width: 600px) { .wrap { padding: 0 16px; } body { font-size: 16px; } }
+
+/* header */
+nav {
+	position: sticky; top: 0; z-index: 10;
+	background: rgba(32, 0, 51, .88);
+	backdrop-filter: blur(8px);
+	border-bottom: 1px solid var(--rule);
+}
+nav .wrap { display: flex; align-items: center; gap: 24px; height: 56px; }
+nav .brand { font-weight: 700; letter-spacing: .08em; font-size: 14px; text-decoration: none; white-space: nowrap; }
+nav .brand b { color: var(--ring); }
+nav .links { display: flex; gap: 20px; margin-left: auto; font-size: 14px; overflow-x: auto; }
+nav .links a { text-decoration: none; color: var(--mist); white-space: nowrap; }
+nav .links a:hover { color: var(--ink); }
+@media (max-width: 720px) { nav .links { display: none; } }
+
+/* hero */
+.hero { padding: 96px 0 72px; }
+.label {
+	display: flex; align-items: center; gap: 12px;
+	color: var(--ring); font-size: 13px; font-weight: 500;
+	letter-spacing: .24em; text-transform: uppercase;
+	margin: 0 0 20px;
+}
+.label::before { content: ''; width: 28px; height: 2px; background: var(--ring); }
+h1 {
+	font-weight: 900; font-size: clamp(40px, 7vw, 76px); line-height: 1.02;
+	letter-spacing: -.02em; margin: 0 0 24px; max-width: 14ch;
+}
+h1 em { font-style: normal; color: var(--ring); }
+.lede { font-size: clamp(18px, 2.2vw, 22px); font-weight: 300; color: #e6dcec; max-width: 40em; margin: 0 0 36px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn {
+	display: inline-flex; align-items: center; gap: 8px;
+	padding: 12px 20px; border-radius: 999px; font-weight: 500;
+	text-decoration: none; border: 2px solid var(--ring);
+	transition: background .15s, color .15s;
+}
+.btn.primary { background: var(--ring); }
+.btn:hover { background: var(--ink); border-color: var(--ink); color: var(--void); }
+.stats { display: flex; flex-wrap: wrap; gap: 40px; margin-top: 56px; }
+.stat b { display: block; font-size: 40px; font-weight: 700; line-height: 1; }
+.stat span { color: var(--mist); font-size: 14px; }
+
+/* sections */
+section { padding: 72px 0; border-top: 1px solid var(--rule); }
+h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; margin: 0 0 12px; letter-spacing: -.01em; }
+.intro { color: var(--mist); max-width: 44em; margin: 0 0 40px; }
+
+/* workflow strip */
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; counter-reset: s; position: relative; }
+.step { position: relative; padding: 0 20px 0 0; }
+.step .dot {
+	width: 44px; height: 44px; border-radius: 50%;
+	display: grid; place-items: center;
+	background: var(--void); border: 2px solid var(--line);
+	font-weight: 700; margin-bottom: 18px; position: relative; z-index: 1;
+}
+.step:nth-child(3) .dot { border-color: var(--ring); background: var(--ring); }
+.step::after {
+	content: ''; position: absolute; top: 21px; left: 44px; right: 0; height: 2px;
+	background: var(--line);
+}
+.step:last-child::after { display: none; }
+.step h3 { margin: 0 0 4px; font-size: 19px; }
+.step .who { color: var(--ring); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; }
+.step p { color: #ddd0e6; font-size: 15px; margin: 10px 0 0; }
+@media (max-width: 860px) {
+	.steps { grid-template-columns: 1fr; gap: 28px; }
+	.step { padding: 0 0 0 64px; }
+	.step .dot { position: absolute; left: 0; top: 0; margin: 0; }
+	.step::after { top: 44px; left: 21px; width: 2px; height: calc(100% - 16px); right: auto; }
+}
+
+.fork { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 48px; }
+@media (max-width: 760px) { .fork { grid-template-columns: 1fr; } }
+.route { background: var(--deep); border: 1px solid var(--rule); border-radius: 14px; padding: 24px; }
+.route h3 { margin: 0 0 8px; font-size: 20px; }
+.route p { margin: 0 0 16px; color: #ddd0e6; font-size: 15px; }
+.route .q { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 6px; }
+.route ul { margin: 0; padding-left: 18px; color: var(--mist); font-size: 15px; }
+.fork-label { margin-top: 48px; color: var(--mist); font-size: 14px; display: flex; align-items: center; gap: 10px; }
+.fork-label::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+
+/* how-to */
+.how { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: start; }
+@media (max-width: 860px) { .how { grid-template-columns: 1fr; } }
+.how ol { margin: 0; padding: 0; list-style: none; counter-reset: h; }
+.how li { counter-increment: h; position: relative; padding: 0 0 22px 48px; }
+.how li::before {
+	content: counter(h, decimal-leading-zero); position: absolute; left: 0; top: 1px;
+	color: var(--ring); font-weight: 700; font-size: 15px;
+}
+.how li b { display: block; margin-bottom: 2px; }
+.how li span { color: #ddd0e6; font-size: 15px; }
+.brief {
+	background: var(--deep); border: 1px solid var(--rule); border-left: 3px solid var(--ring);
+	border-radius: 10px; padding: 20px 22px; font-size: 15px;
+}
+.brief .tag { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ring); font-weight: 500; margin-bottom: 8px; }
+.brief p { margin: 0 0 12px; }
+.brief p:last-child { margin: 0; }
+.brief .notes { color: var(--mist); }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+pre { background: #150022; border: 1px solid var(--rule); border-radius: 10px; padding: 16px; overflow-x: auto; margin: 16px 0 0; color: #e6dcec; }
+code { background: rgba(158, 0, 255, .18); padding: 1px 6px; border-radius: 4px; }
+pre code { background: none; padding: 0; }
+
+/* cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+@media (max-width: 400px) { .grid { grid-template-columns: 1fr; } }
+.card {
+	background: var(--deep); border: 1px solid var(--rule); border-radius: 14px;
+	padding: 22px; display: flex; flex-direction: column; gap: 10px;
+	transition: border-color .15s, transform .15s;
+}
+.card:hover { border-color: var(--line); transform: translateY(-2px); }
+.card h3 { margin: 0; font-size: 19px; }
+.card p { margin: 0; color: #ddd0e6; font-size: 15px; flex: 1; }
+.card .role { color: var(--ring); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; }
+.card .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.card .acts { display: flex; gap: 16px; font-size: 14px; font-weight: 500; }
+.card .acts a { text-decoration: none; color: var(--ring); }
+.card .acts a:hover { color: var(--ink); }
+.pill {
+	font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500;
+	padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; margin-left: auto;
+}
+.pill.live { color: var(--green); }
+.pill.team { color: var(--gold); }
+.pill.wip { color: var(--boost); filter: brightness(1.5); }
+
+/* games */
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.game {
+	display: flex; gap: 14px; align-items: flex-start; text-decoration: none;
+	background: var(--deep); border: 1px solid var(--rule); border-radius: 12px; padding: 14px;
+	transition: border-color .15s;
+}
+.game:hover { border-color: var(--ring); }
+.game img, .game .ini {
+	width: 52px; height: 52px; border-radius: 10px; flex: none; object-fit: cover; background: var(--panel);
+}
+.game .ini { display: grid; place-items: center; font-weight: 700; color: var(--mist); }
+.game b { display: block; font-size: 15px; }
+.game span { display: block; color: var(--mist); font-size: 13px; line-height: 1.4; margin-top: 2px; }
+
+footer { padding: 48px 0 64px; border-top: 1px solid var(--rule); color: var(--mist); font-size: 14px; }
+footer a { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<nav>
+	<div class="wrap">
+		<a class="brand" href="#top">IGB <b>AI</b> WORKFLOW</a>
+		<div class="links">
+			<a href="#workflow">Workflow</a>
+			<a href="#make">Make a prototype</a>
+			<a href="#tools">Tools</a>
+			<a href="#features">Features</a>
+			<a href="#games">Prototypes</a>
+		</div>
+	</div>
+</nav>
+
+<header class="hero" id="top">
+	<div class="wrap">
+		<p class="label">Immersive Gamebox · Prototyping</p>
+		<h1>From idea to playable box game <em>in plain words</em></h1>
+		<p class="lede">How we make gamebox prototypes with AI agents: describe the game, play it on three walls at a desk the same day, then test it in a real box with no porting. This page explains the loop and links to everything we're building to support it.</p>
+		<div class="cta">
+			<a class="btn primary" href="https://electricplaybox.github.io/igb/">Open the prototype hub →</a>
+			<a class="btn" href="#make">Make your own</a>
+		</div>
+		<div class="stats" id="stats"></div>
+	</div>
+</header>
+
+<section id="workflow">
+	<div class="wrap">
+		<p class="label">The workflow</p>
+		<h2>One loop, two ways to production</h2>
+		<p class="intro">Prototypes are cheap enough to make several and throw most away. The web prototype is the centre of the loop: it is the thing everyone plays, comments on and changes.</p>
+		<div class="steps" id="steps"></div>
+		<div class="fork-label">Then a prototype that works goes to production one of two ways</div>
+		<div class="fork" id="routes"></div>
+	</div>
+</section>
+
+<section id="make">
+	<div class="wrap">
+		<p class="label">Make a prototype</p>
+		<h2>What it looks like in practice</h2>
+		<p class="intro">Anyone on the team can do this. The hub repo carries the rules an agent needs, so the brief can be short and the notes can be casual.</p>
+		<div class="how">
+			<ol>
+				<li><b>Get the hub</b><span>Clone <a href="https://github.com/electricplaybox/igb">electricplaybox/igb</a> and serve it locally (one command, below).</span></li>
+				<li><b>Brief the agent</b><span>Open the folder in Claude Code and describe the game. It copies the template, registers the game and adds it to the menu.</span></li>
+				<li><b>Play it at your desk</b><span>Open <code>localhost:4300/#your-id</code>. The simulator under the walls stands in for tracked players: walk, squat, jump, gaze, touch.</span></li>
+				<li><b>Give notes in plain words</b><span>"The ghosts are too fast." "Make the maze glow more." Iterate until it's fun.</span></li>
+				<li><b>Push to main</b><span>GitHub Pages serves it a minute later. Share the link; the whole team can play it.</span></li>
+				<li><b>Try it in a box</b><span>The IGB Web Host loads the live hub inside the gamebox's Unity SDK, so the same build runs on the pod.</span></li>
+			</ol>
+			<div>
+				<div class="brief">
+					<div class="tag">Example brief</div>
+					<p>Make a new prototype called Lantern Chase (id lantern-chase): players carry lanterns through a dark hedge maze that maps 1:1 to the floor, front wall shows it top-down like Temple of Coins. Add it to the New folder.</p>
+					<p class="notes">Then: "lanterns should flicker when a ghost is near", "add a finale where the exit opens on the front wall".</p>
+				</div>
+<pre><code>git clone --filter=blob:none https://github.com/electricplaybox/igb.git
+cd igb
+python3 -m http.server 4300</code></pre>
+				<p style="color:var(--mist);font-size:14px;margin:12px 0 0">Full guide: <a href="https://github.com/electricplaybox/igb#for-the-team-making-and-updating-prototypes">“For the team” in the hub README</a>.</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section id="tools">
+	<div class="wrap">
+		<p class="label">AI in the loop</p>
+		<h2>The tools and what each one does</h2>
+		<p class="intro">Agents do most of the making; people do the deciding. Every asset in the shared hub is generated, drawn in code or openly licensed.</p>
+		<div class="grid" id="tools-grid"></div>
+	</div>
+</section>
+
+<section id="features">
+	<div class="wrap">
+		<p class="label">What we're building</p>
+		<h2>Features in development</h2>
+		<p class="intro">The platform pieces that make the loop fast. <span class="pill live" style="margin:0 4px">Live</span> opens for anyone, <span class="pill team" style="margin:0 4px">Team</span> needs electricplaybox access, <span class="pill wip" style="margin:0 4px">WIP</span> is still changing.</p>
+		<div class="grid" id="features-grid"></div>
+	</div>
+</section>
+
+<section id="games">
+	<div class="wrap">
+		<p class="label">Prototypes</p>
+		<h2>Play what's on the menu</h2>
+		<p class="intro">Each opens straight into that game on the live hub. Pick a player count, then use the simulator under the walls to play.</p>
+		<div class="games" id="games-grid"></div>
+	</div>
+</section>
+
+<footer>
+	<div class="wrap">
+		Maintained by the IGB prototyping team. To add or change a link, edit
+		<a href="https://github.com/electricplaybox/igb-ai-workflow/blob/main/data.js">data.js</a>
+		and push to main.
+	</div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+(function () {
+	const W = window.WORKFLOW;
+	const HUB = 'https://electricplaybox.github.io/igb/';
+	const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+	const $ = id => document.getElementById(id);
+
+	$('stats').innerHTML = [
+		[W.games.length, 'games on the hub menu'],
+		[W.features.length, 'platform features'],
+		['~2 min', 'from push to live'],
+	].map(([n, t]) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('');
+
+	$('steps').innerHTML = W.steps.map((s, i) => `
+		<div class="step">
+			<div class="dot">${i + 1}</div>
+			<div class="who">${esc(s.who)}</div>
+			<h3>${esc(s.title)}</h3>
+			<p>${esc(s.text)}</p>
+		</div>`).join('');
+
+	$('routes').innerHTML = W.routes.map(r => `
+		<div class="route">
+			<h3>${esc(r.title)}</h3>
+			<p>${esc(r.text)}</p>
+			<div class="q">Open questions</div>
+			<ul>${r.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul>
+		</div>`).join('');
+
+	$('tools-grid').innerHTML = W.tools.map(t => `
+		<div class="card">
+			<div class="role">${esc(t.role)}</div>
+			<h3>${esc(t.name)}</h3>
+			<p>${esc(t.text)}</p>
+		</div>`).join('');
+
+	const statusName = { live: 'Live', team: 'Team', wip: 'WIP' };
+	$('features-grid').innerHTML = W.features.map(f => `
+		<div class="card">
+			<div class="row"><h3>${esc(f.name)}</h3><span class="pill ${f.status}">${statusName[f.status] || f.status}</span></div>
+			<p>${esc(f.text)}</p>
+			<div class="acts">
+				${f.href ? `<a href="${esc(f.href)}">Open →</a>` : ''}
+				${f.docs ? `<a href="${esc(f.docs)}">How it works</a>` : ''}
+			</div>
+		</div>`).join('');
+
+	const initials = n => n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+	$('games-grid').innerHTML = W.games.map(g => {
+		let icon = g.icon === undefined ? g.id : g.icon;
+		if (icon && !/\.\w+$/.test(icon)) icon += '.png';
+		const pic = icon
+			? `<img src="${HUB}assets/icons/${esc(icon)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ini>${initials(g.name)}</div>'">`
+			: `<div class="ini">${initials(g.name)}</div>`;
+		return `<a class="game" href="${HUB}#${esc(g.id)}">${pic}<div><b>${esc(g.name)}</b><span>${esc(g.text)}</span></div></a>`;
+	}).join('');
+})();
+</script>
+</body>
+</html>
